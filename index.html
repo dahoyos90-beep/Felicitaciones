@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <style>
+    /* Base Styles */
+    :root {
+      --primary: #9d00ff;
+      --secondary: #00e5ff;
+      --accent: #ff00e5;
+      --background: #050510;
+      --card-bg: rgba(20, 20, 40, 0.7);
+      --text-primary: #ffffff;
+      --text-secondary: #b8b8ff;
+      --glow-primary: 0 0 10px rgba(157, 0, 255, 0.7),
+        0 0 20px rgba(157, 0, 255, 0.5);
+      --glow-secondary: 0 0 10px rgba(0, 229, 255, 0.7),
+        0 0 20px rgba(0, 229, 255, 0.5);
+      --glow-accent: 0 0 10px rgba(255, 0, 229, 0.7),
+        0 0 20px rgba(255, 0, 229, 0.5);
+      --card-width: 300px;
+      --card-height: 420px;
+      --carousel-radius: 400px;
+      --transition-speed: 0.5s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      height: 100%;
+      font-family: "Chakra Petch", sans-serif;
+      color: var(--text-primary);
+      overflow: hidden;
+      /* Evita scroll */
+      display: grid;
+      align-items: center;
+
+      /* Fondo con imagen */
+      background-image: url('FONDO 2-convertido-de-png.webp');
+      /* reemplaza con tu imagen */
+      background-size: cover;
+      /* la imagen cubre todo el espacio */
+      background-position: center;
+      /* centra la imagen */
+      background-repeat: no-repeat;
+      /* evita que se repita */
+      background-attachment: fixed;
+      /* fija el fondo al hacer scroll (opcional) */
+    }
+
+    /* Typography */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: "Orbitron", sans-serif;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .title {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 15px rgba(157, 0, 255, 0.5);
+      animation: pulse 3s infinite alternate;
+    }
+
+    /* Cosmic Background */
+    .cosmos-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(ellipse at bottom,
+          #1b2735 0%,
+          #090a0f 100%);
+      overflow: hidden;
+    }
+
+    .stars-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(1px 1px at 25% 25%,
+          white,
+          rgba(0, 0, 0, 0)),
+        radial-gradient(1px 1px at 50% 50%, white, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 75% 75%, white, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 100% 100%, white, rgba(0, 0, 0, 0));
+      background-size: 200px 200px, 300px 300px, 400px 400px, 600px 600px;
+      background-repeat: repeat;
+      animation: twinkle 10s linear infinite;
+    }
+
+    @keyframes twinkle {
+      0% {
+        background-position: 0 0, 0 0, 0 0, 0 0;
+      }
+
+      100% {
+        background-position: 200px 200px, 300px 300px, 400px 400px,
+          600px 600px;
+      }
+    }
+
+    /* Carousel Container */
+    .carousel-container {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+      /* Prevent default touch actions */
+    }
+
+    .carousel {
+      position: relative;
+      width: var(--carousel-radius);
+      height: var(--carousel-radius);
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+    }
+
+    /* Memory Cards */
+    .memory-card {
+      position: absolute;
+      width: var(--card-width);
+      height: var(--card-height);
+      left: 50%;
+      top: 50%;
+      margin-left: calc(var(--card-width) / -2);
+      margin-top: calc(var(--card-height) / -2);
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+
+      /* Luces neón alrededor de la tarjeta */
+      box-shadow: 0 0 10px rgba(157, 0, 255, 0.5),
+        0 0 20px rgba(157, 0, 255, 0.5),
+        0 0 40px rgba(157, 0, 255, 0.3);
+    }
+
+    /* Pseudo-elementos para rayos laterales */
+    .memory-card::before,
+    .memory-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(157, 0, 255, 0.8), transparent, rgba(157, 0, 255, 0.8));
+      opacity: 0.7;
+      border-radius: 2px;
+      animation: blink 1.5s infinite alternate;
+    }
+
+    .memory-card::before {
+      left: 0;
+    }
+
+    .memory-card::after {
+      right: 0;
+    }
+
+    /* Animación de parpadeo de rayos */
+    @keyframes blink {
+      0% {
+        opacity: 0.3;
+      }
+
+      50% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.3;
+      }
+    }
+
+    /* Contenedor interior con flip */
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .memory-card:hover .card-inner {
+      transform: translateZ(20px);
+    }
+
+    .memory-card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Lados de la tarjeta */
+    .card-front,
+    .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Frontal con neón */
+    .card-front {
+      background: linear-gradient(135deg, rgba(30, 30, 60, 0.8), rgba(20, 20, 40, 0.9));
+      border: 1px solid rgba(157, 0, 255, 0.5);
+      text-shadow: 0 0 5px #9d00ff, 0 0 10px #9d00ff, 0 0 20px #9d00ff;
+    }
+
+    /* Trasera con neón azul */
+    .card-back {
+      background: linear-gradient(135deg, rgba(20, 20, 40, 0.9), rgba(30, 30, 60, 0.8));
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff, 0 0 20px #00e5ff;
+      transform: rotateY(180deg);
+    }
+
+    .card-content {
+      padding: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .memory-date {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      text-shadow: 0 0 5px rgba(255, 0, 229, 0.7);
+    }
+
+    .memory-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: var(--text-primary);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .memory-image {
+      width: 100%;
+      height: 40%;
+      /* Ajusta a un % de la tarjeta para que sea responsivo */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .memory-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Mantiene proporción y cubre el espacio */
+    }
+
+    .glitch-effect {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg,
+          transparent 65%,
+          rgba(157, 0, 255, 0.3) 70%,
+          transparent 75%);
+      background-size: 200% 200%;
+      animation: glitch 3s linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes glitch {
+      0% {
+        background-position: 0 0;
+      }
+
+      25% {
+        background-position: 100% 0;
+      }
+
+      50% {
+        background-position: 100% 100%;
+      }
+
+      75% {
+        background-position: 0 100%;
+      }
+
+      100% {
+        background-position: 0 0;
+      }
+    }
+
+    .memory-preview {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      flex-grow: 1;
+    }
+
+    .card-back .card-content p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.5;
+      flex-grow: 1;
+    }
+
+    .memory-coordinates {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.8rem;
+      color: var(--secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .time-stamp {
+      color: var(--accent);
+    }
+
+    .card-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%,
+          rgba(157, 0, 255, 0.1),
+          transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .memory-card:hover .card-glow {
+      opacity: 1;
+    }
+
+    /* Carousel Controls */
+    .carousel-controls {
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .control-btn {
+      background: rgba(20, 20, 40, 0.7);
+      border: 1px solid var(--primary);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--glow-primary);
+    }
+
+    .control-btn:hover {
+      background: rgba(30, 30, 60, 0.9);
+      transform: scale(1.1);
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    .instructions {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.8;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      :root {
+        --card-width: 250px;
+        --card-height: 350px;
+        --carousel-radius: 300px;
+      }
+
+      .title {
+        font-size: 1.8rem;
+      }
+
+      .carousel-container {
+        height: 400px;
+      }
+
+      .memory-card h3 {
+        font-size: 1.2rem;
+      }
+
+      .memory-image {
+        height: 120px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      :root {
+        --card-width: 220px;
+        --card-height: 320px;
+        --carousel-radius: 250px;
+      }
+
+      .title {
+        font-size: 1.5rem;
+      }
+
+      .carousel-container {
+        height: 350px;
+      }
+
+      .card-back .card-content p {
+        font-size: 0.8rem;
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cosmos-background">
+    <div class="stars-container"></div>
+  </div>
+
+  <div class="container-fluid h-100 d-flex flex-column">
+    <main class="flex-grow-1 d-flex align-items-center justify-content-center position-relative">
+      <div class="carousel-container">
+        <div class="carousel" id="memory-carousel">
+          <div class="memory-card" data-memory-id="1">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">Meta Desbloqueada</div>
+                  <h3>Un paso más cerca de la cima</h3>
+                  <div class="memory-image">
+                    <img src="meta-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    Tu esfuerzo hoy es tu éxito de mañana.
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <h3>Un paso más cerca de la cima</h3>
+                  <p>
+                    ¡Felicidades por cerrar este trimestre con éxito! Todo tu esfuerzo y tus horas de estudio han dado
+                    fruto hoy. Recuerda que este logro es el combustible para lo que viene. No dejes de soñar en grande,
+                    porque tienes el talento y la fuerza para convertir esos sueños en tu realidad. ¡El mundo te espera!
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="memory-card" data-memory-id="2">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">¡Lo Hiciste!</div>
+                  <h3>Tu potencial no tiene límites</h3>
+                  <div class="memory-image">
+                    <img src="LO-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    ¡Nadie te detiene!
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <h3>Tu potencial no tiene límites</h3>
+                  <p>
+                    Terminar este trimestre es solo el comienzo de todo lo increíble que vas a lograr. Si pudiste con
+                    esto, puedes con todo. Sigue persiguiendo tus sueños con esa misma pasión y determinación. ¡Eres
+                    imparable y tu futuro brilla más que nunca!
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+          <div class="memory-card" data-memory-id="3">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">Qué Orgullo Verte Crecer</div>
+                  <h3>Tu dedicación es admirable</h3>
+                  <div class="memory-image">
+                    <img src="CRECER-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    Orgullo es poco para lo que siento por ti...
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <h3>Tu dedicación es admirable</h3>
+                  <p>
+                    Cerrar este ciclo es una prueba de tu constancia. Me llena de felicidad ver cómo superas cada
+                    obstáculo. Tómate un momento para celebrar lo lejos que has llegado y luego sigue caminando firme
+                    hacia tus sueños. Te mereces cada triunfo que la vida te tiene preparado.
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="memory-card" data-memory-id="4">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">El Futuro es Tuyo</div>
+                  <h3>Cree en tu propia magia</h3>
+                  <div class="memory-image">
+                    <img src="EL FUTURO ES TUYO-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    Tus metas no tienen fronteras.
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <h3>Cree en tu propia magia</h3>
+                  <p>
+                    Enhorabuena por la finalización de este trimestre. Cada examen y cada trabajo entregado han sido
+                    ladrillos para construir el camino hacia tus metas. Nunca sueltes tus sueños, por muy lejanos que
+                    parezcan hoy; estás construyendo las alas para alcanzarlos. ¡A seguir volando alto!
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="memory-card" data-memory-id="5">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">¡Misión Cumplida!</div>
+                  <h3>Hora de recargar energías</h3>
+                  <div class="memory-image">
+                    <img src="mision-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    Brindemos por este gran cierre.
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <h3>Hora de recargar energías</h3>
+                  <p>
+                    ¡Adiós trimestre, hola nuevas metas! Has hecho un trabajo fantástico y es momento de celebrar tu
+                    victoria. Respira profundo, disfruta tu logro y prepárate para seguir conquistando tus sueños con
+                    las pilas recargadas. ¡Bravo!
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="memory-card" data-memory-id="6">
+            <div class="card-inner">
+              <div class="card-front">
+                <div class="card-content">
+                  <div class="memory-date">Te Espero con el Corazón Abierto</div>
+                  <h3>Un nuevo capítulo para los dos.</h3>
+                  <div class="memory-image">
+                    <img src="Gemini_Generated_Image_1j6zif1j6zif1j6z-convertido-de-png.webp" alt="">
+                    <div class="glitch-effect"></div>
+                  </div>
+                  <p class="memory-preview">
+                    Sin miedos, solo nosotros.
+                  </p>
+                  <div class="card-glow"></div>
+                </div>
+              </div>
+              <div class="card-back">
+                <div class="card-content">
+                  <p>
+                    Felicidades por terminar esta etapa, me alegra ver tus logros. Pero hoy también quiero decirte que
+                    te estoy esperando. Deseo de todo corazón recibir ese mensaje para hablar y arreglar las cosas entre
+                    nosotros. Por favor, no tengas miedo, te prometo que las cosas han cambiado y he aprendido. Mi único
+                    deseo es que me permitas volver a andar junto a ti y apoyarte en cada paso de tus sueños.
+                  </p>
+                  <div class="memory-coordinates">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-controls">
+        <button id="prev-btn" class="control-btn">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="next-btn" class="control-btn">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Elements
+      const carousel = document.getElementById("memory-carousel");
+      const cards = document.querySelectorAll(".memory-card");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      // Variables
+      let currentIndex = 0;
+      let startX, startY;
+      let isDragging = false;
+      let theta = 0;
+      let radius =
+        window.innerWidth <= 768
+          ? 280
+          : cards.length > 6
+            ? 480
+            : 400
+      const totalCards = cards.length;
+
+      // Initialize
+      function init() {
+        // Position cards in a circle
+        arrangeCards();
+
+        // Add event listeners
+        prevBtn.addEventListener("click", prevCard);
+        nextBtn.addEventListener("click", nextCard);
+        cards.forEach((card) => {
+          card.addEventListener("click", flipCard);
+        });
+
+        // Touch/mouse events for dragging
+        carousel.addEventListener("mousedown", dragStart);
+        carousel.addEventListener("touchstart", dragStart, { passive: true });
+        document.addEventListener("mousemove", drag);
+        document.addEventListener("touchmove", drag, { passive: false });
+        document.addEventListener("mouseup", dragEnd);
+        document.addEventListener("touchend", dragEnd);
+
+        // Keyboard navigation
+        document.addEventListener("keydown", handleKeyDown);
+
+        // Start ambient sound
+        playAmbientSound();
+      }
+
+      // Arrange cards in a circle
+      function arrangeCards() {
+        const angle = 360 / totalCards;
+        cards.forEach((card, index) => {
+          // Calculate the angle for this card
+          const cardAngle = angle * index;
+          // Convert to radians
+          const rad = (cardAngle * Math.PI) / 180;
+          // Calculate position
+          const x = radius * Math.sin(rad);
+          const z = radius * Math.cos(rad) * -1;
+
+          // Apply transform
+          card.style.transform = `rotateY(${cardAngle}deg) translateZ(${radius}px)`;
+
+          // Store the card's index
+          card.dataset.index = index;
+        });
+      }
+
+      // Rotate carousel
+      function rotateCarousel() {
+        carousel.style.transform = `rotateY(${theta}deg)`;
+
+        // Update current card index
+        currentIndex = Math.round(
+          Math.abs(theta / (360 / totalCards)) % totalCards
+        );
+        if (currentIndex >= totalCards) currentIndex = 0;
+      }
+
+      // Next card
+      function nextCard() {
+        theta -= 360 / totalCards; // Changed direction to match swipe
+        rotateCarousel();
+      }
+
+      // Previous card
+      function prevCard() {
+        theta += 360 / totalCards; // Changed direction to match swipe
+        rotateCarousel();
+      }
+
+      // Flip card
+      function flipCard(e) {
+        const card = e.currentTarget;
+        const cardIndex = parseInt(card.dataset.index);
+
+        // Only flip the current front-facing card
+        if (cardIndex === currentIndex) {
+          card.classList.toggle("flipped");
+        }
+      }
+
+      // Drag functions
+      function dragStart(e) {
+        e.preventDefault(); // Prevent default behavior
+        isDragging = true;
+        startX = e.pageX || e.touches[0].pageX;
+      }
+
+      function drag(e) {
+        if (!isDragging) return;
+        e.preventDefault(); // Prevent default scrolling
+
+        const currentX = e.pageX || (e.touches ? e.touches[0].pageX : startX);
+        const diffX = currentX - startX;
+
+        // Rotate based on drag distance - FIXED DIRECTION
+        const sensitivity = 0.5;
+        const newTheta = theta + diffX * sensitivity;
+
+        carousel.style.transform = `rotateY(${newTheta}deg)`;
+      }
+
+      function dragEnd(e) {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const currentX =
+          e.pageX || (e.changedTouches ? e.changedTouches[0].pageX : startX);
+        const diffX = currentX - startX;
+
+        // FIXED DIRECTION: If swiping right, show previous card (theta increases)
+        // If swiping left, show next card (theta decreases)
+        if (Math.abs(diffX) > 20) {
+          if (diffX > 0) {
+            prevCard(); // Swipe right to see previous card
+          } else {
+            nextCard(); // Swipe left to see next card
+          }
+        } else {
+          // Snap to the closest card
+          const anglePerCard = 360 / totalCards;
+          const snapAngle = Math.round(theta / anglePerCard) * anglePerCard;
+          theta = snapAngle;
+          rotateCarousel();
+        }
+      }
+
+      // Keyboard navigation
+      function handleKeyDown(e) {
+        if (e.key === "ArrowLeft") {
+          nextCard(); // Changed to match swipe direction
+        } else if (e.key === "ArrowRight") {
+          prevCard(); // Changed to match swipe direction
+        } else if (e.key === "Enter" || e.key === " ") {
+          const currentCard = document.querySelector(
+            `.memory-card[data-index="${currentIndex}"]`
+          );
+          if (currentCard) {
+            currentCard.classList.toggle("flipped");
+          }
+        }
+      }
+
+      // Play ambient sound
+      function playAmbientSound() {
+        // Optional: Add ambient sound if needed
+      }
+
+      // Resize handler
+      window.addEventListener("resize", () => {
+        radius = window.innerWidth <= 768 ? 250 : 400;
+        arrangeCards();
+        rotateCarousel();
+      });
+
+      // Initialize the carousel
+      init();
+    });
+  </script>
+</body>
+
+</html>
